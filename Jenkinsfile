@@ -1,7 +1,24 @@
 pipeline {
     agent any
+
     stages {
-        stage('Checkout') { steps { checkout scm } }
-        stage('Compile')  { steps { dir('backend') { sh 'mvn compile' } } }
+        stage('Checkout SCM') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Start Containers') {
+            steps {
+                sh 'docker compose down || true'
+                sh 'docker compose up -d --build'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'docker compose ps'
+            }
+        }
     }
 }
